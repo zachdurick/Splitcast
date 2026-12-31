@@ -21,7 +21,19 @@
     return '';
   }
   const issues=new Set(['noFeed','mediaError','news']);
+  function emptyListing(doc,host){
+    // A guide entry may still be a countdown. Never use this text to
+    // discard an embedded player, a numbered source, or another site.
+    if(!/^(?:www\.)?vipbox\.gd$/i.test(host)||!doc.body)return false;
+    if(doc.querySelector('video,iframe:not([data-sc-offer])'))return false;
+    if(!/\bno sources are listed for this event\b/i.test(doc.body.innerText||''))return false;
+    // A fallback message can coexist with a real list of numbered sources.
+    // Permit later source numbers even if the first link has gone away.
+    return ![...doc.querySelectorAll('a[href*="/stream/"]')].some(a=>
+      /^(?:www\.)?vipbox\.gd$/i.test(a.hostname)&&/\/stream\/\d{1,3}\/[^/]+\/?$/.test(a.pathname));
+  }
   function playerProblem(){
+    if(root&&!selected&&emptyListing(document,location.hostname))return 'noListing';
     if(!root){
       const own=providerProblem(document,location.hostname);
       if(own)return own;
@@ -136,7 +148,10 @@
   function promptHere(){
     if(!document.body)return false;
     const text=(document.body.innerText||'').slice(0,4800).replace(/\s+/g,' ');
-    if(isPrompt(text)||document.getElementById('trigger_mask'))return true;
+    // Suppression leaves the mask in the DOM. Only ignore it while it is
+    // both inert and invisible. A reactivated overlay must still block play.
+    const mask=document.getElementById('trigger_mask');
+    if(isPrompt(text)||(mask&&(!mask.inert||getComputedStyle(mask).display!=='none')))return true;
     return [...document.querySelectorAll('img[alt],img[title],a[href*="opera" i]')].some(el=>
       el.clientWidth>16 && (installPattern.test([el.alt,el.title].join(' ')) || /opera[.\w/-]*gx/i.test(el.href)&&/install|download|proceed|unlock/i.test(el.innerText)));
   }
@@ -338,7 +353,7 @@
     if(v.tagName!=='VIDEO'||v.ended||v.error||!v.paused||v.readyState>=2||(!explicit&&starts.has(v)))return;
     const api=boundPlayer(v);
     if(!api&&!explicit)return;
-    if(promptHere()||playerProblem()||document.querySelector('dialog[open],#trigger_mask'))return;
+    if(promptHere()||playerProblem()||document.querySelector('dialog[open]'))return;
     if(!api){if(!waitingForSource(v))present();return;}
     starts.add(v);
     try{

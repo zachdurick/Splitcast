@@ -87,7 +87,7 @@ sealed partial class Splitcast : Form
         KeyPreview = true;
         store = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), DataFolder);
 #if CHECK
-        store = Path.GetFullPath("../verify/runtest");
+        store = Path.GetFullPath("verify/runtest");
 #endif
         Shown += Start;
         Resize += delegate { SizeShell(); };
@@ -101,6 +101,9 @@ sealed partial class Splitcast : Form
             if(!fullscreen || !ContainsFocus && Form.ActiveForm!=this) return;
             var pt = PointToClient(Cursor.Position);
             if(!ClientRectangle.Contains(pt))return;
+            // A pointer parked on the screen edge when entering theater
+            // should not immediately restore the full toolbar.
+            if(lastEdge=="" && pt==lastPoint)return;
             string state=EdgeState(pt,DateTime.UtcNow);
             if(state==lastEdge)return;
             lastEdge=state;
@@ -146,7 +149,7 @@ sealed partial class Splitcast : Form
 #endif
         } catch(Exception ex) {
 #if CHECK
-            File.WriteAllText("../verify/failure.log",ex.ToString());
+            File.WriteAllText("verify/failure.log",ex.ToString());
 #else
             if(!closing)MessageBox.Show("Splitcast needs the Microsoft Edge WebView2 Runtime. Extract the whole folder before opening the app.\n\n"+ex.Message,"Could not open Splitcast");
 #endif
@@ -221,6 +224,7 @@ sealed partial class Splitcast : Form
             FormBorderStyle=FormBorderStyle.None;
             Bounds=monitor.Bounds;
             lastEdge="";
+            lastPoint=PointToClient(Cursor.Position);
             edgeTimer.Start();
         } else {
             edgeTimer.Stop();
@@ -606,7 +610,7 @@ sealed partial class Splitcast : Form
             perPlayerChecks[p.id]++;
             if(p.id==0 && holdFirst!=null)await holdFirst.Task;
 #endif
-            var result=await p.web.ExecuteScriptAsync("(()=>{const state=window.__splitState;return ['player','search','page','pick','blocked','preview','unverified','noFeed','mediaError','news'].includes(state)?[state,state==='player'?window.__splitHealth?.():'',state==='player'?String(window.__splitTiming?.()||'').slice(0,18):'',window.__splitVerified?.()?'yes':'',String(window.__splitPulse?.()||0).slice(0,10)]:['search','','','','0']})()");
+            var result=await p.web.ExecuteScriptAsync("(()=>{const state=window.__splitState;return ['player','search','page','pick','blocked','preview','unverified','noListing','noFeed','mediaError','news'].includes(state)?[state,state==='player'?window.__splitHealth?.():'',state==='player'?String(window.__splitTiming?.()||'').slice(0,18):'',window.__splitVerified?.()?'yes':'',String(window.__splitPulse?.()||0).slice(0,10)]:['search','','','','0']})()");
             if(closing || players[p.id]!=p || revision!=p.modeRevision || result==p.status)return;
             var parts=json.Deserialize<string[]>(result);
             if(parts==null || parts.Length!=5)return;

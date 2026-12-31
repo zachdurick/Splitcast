@@ -23,6 +23,13 @@ Splitcast asks the selected player to play. If it stays idle, try
 the green Play button once, then Sources. Splitcast does not press
 buttons on a web page or install anything from a stream.
 
+When an event has no sources yet, the automatic four-game test can
+skip it and check another entry without reloading the other screens.
+This runs only on an initially empty grid with automatic retries and
+source switching on. Your own game selections stay in place.
+Theater mode now keeps the toolbar hidden until you move the pointer
+to an edge. A hidden offer no longer blocks a player from starting.
+
 BROWSER TABS
 
 If the stream works in a regular browser, click Browser tabs in the
@@ -341,7 +348,7 @@ to run node Source\regression.cjs. The Windows launcher needs no Node.
 From PowerShell in that folder, run .\Source\build.ps1 to rebuild or
 .\Source\build.ps1 -Check to run the local four-player test. Test pages
 use generated video, sample scores and simulated game links. The test build shortens
-the freeze timer. Tests write to a sibling folder named verify.
+the freeze timer. Tests write to the local verify folder.
 No test pages are embedded in the release EXE. To build a fresh MSI
 after rebuilding the app, use PowerShell 7 on Windows and run
 .\Source\make-installer.ps1 -Destination .\LocalBuild.msi

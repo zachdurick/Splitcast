@@ -40,6 +40,12 @@ ok(pix.isPrompt('Please install Opera GX to unlock the content'),'Install prompt
 ok(pix.isPrompt('Too many ads on your PC? Here is how to block them in Edge'),'Edge promotion recognized');
 ok(pix.rejected(frame('https://vaguish.reinatwitted.qpon/x')),'Redirected promotion excluded');
 const noMedia={title:'Livestream — Offline',querySelector:()=>null};
+const emptyListing=vm.runInNewContext('('+section(player,'function emptyListing','function playerProblem')+')');
+const countdown={body:{innerText:'Stream sources\nNo sources are listed for this event.'},querySelector:()=>null,querySelectorAll:()=>[]};
+ok(emptyListing(countdown,'vipbox.gd'),'Explicit countdown on the event page is detected');
+ok(!emptyListing({...countdown,querySelectorAll:()=>[new URL(u(2))]},'vipbox.gd'),'A numbered link takes priority over an empty-list message when source 1 is missing');
+ok(emptyListing({...countdown,querySelectorAll:()=>[new URL('https://promo.invalid/nba/stream/1/test')]},'vipbox.gd'),'An external link alone is not a listed source');
+ok(!emptyListing(countdown,'player.invalid')&&!emptyListing({...countdown,querySelector:()=>({})},'vipbox.gd'),'A player or an unrelated page is never skipped on text alone');
 ok(pix.providerProblem(noMedia,'player.invalid')==='noFeed','Provider offline title recognized');
 ok(pix.providerProblem({...noMedia,title:'News'},'sportsresso.com')==='news','News landing page is not a stream');
 ok(!pix.providerProblem({...noMedia,title:'News'},'notsportsresso.com'),'Lookalike domains do not match');
@@ -99,5 +105,19 @@ function feed(seats,start,end){for(let t=start;t<=end;t+=500){seats.forEach(s=>s
  const {q,seats}=begin();q.auto=true;
  seats[2].g=sim.parse(game+99);sim.tickTrial(6500);
  ok(q.done&&q.changed&&!q.passed&&$('#trialNext').hidden,'Swapping a game stops the check without silently keeping the new lineup');
+}
+{
+ const {q,seats}=begin();q.skipped=0;q.seen=q.games.slice();
+ const healthy=seats[1];
+ Object.assign(seats[0],{state:'error',status:'noListing',verified:false,health:'offline'});
+ Object.assign(sim,{autoRetry:true,autoSwitch:true,start:i=>{seats[i].state='loading'},draw:()=>{}});
+ sim.tickTrial(600);
+ ok(q.skipped===0,'A manually chosen lineup never substitutes another game');
+ q.auto=true;sim.autoSwitch=false;sim.tickTrial(1100);
+ ok(q.skipped===0,'Disabling automatic source switching prevents substitutions');
+ sim.autoSwitch=true;sim.tickTrial(1600);
+ ok(q.skipped===1&&q.seen.length===5&&seats[1]===healthy&&seats[0].g.url===game+4&&q.started===100,'Skip only the empty listing and keep the deadline and working players');
+ seats[0].g=seats[1].g;sim.tickTrial(2100);
+ ok(q.done&&q.changed&&!q.passed,'Replacing one game with a duplicate also stops the test');
 }
 console.log(passed+' checks passed with simulated inputs');

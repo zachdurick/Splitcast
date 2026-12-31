@@ -6,12 +6,12 @@ using Microsoft.Web.WebView2.Core;
 sealed partial class Splitcast {
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern IntPtr ChildWindowFromPointEx(IntPtr parent,Point pt,uint flags);
-    const string log="../verify/result.log";
+    const string log="verify/result.log";
     readonly System.Collections.Generic.Dictionary<CoreWebView2,CoreWebView2Frame> frames=new System.Collections.Generic.Dictionary<CoreWebView2,CoreWebView2Frame>();
     bool failSecond,failGuide;
     void LogoFixtures(CoreWebView2 w){
         var marks=new System.Collections.Generic.Dictionary<string,string>();
-        foreach(string source in new[]{"../verify/sample-marks.json","../verify/extra-marks.json"}){
+        foreach(string source in new[]{"verify/sample-marks.json","verify/extra-marks.json"}){
             if(File.Exists(source))foreach(var row in json.Deserialize<System.Collections.Generic.Dictionary<string,string>>(File.ReadAllText(source)))marks[row.Key]=row.Value;
         }
         w.AddWebResourceRequestedFilter("https://a.espncdn.com/*",CoreWebView2WebResourceContext.Image);
@@ -76,7 +76,7 @@ sealed partial class Splitcast {
     }
     async Task Snap(string label,CoreWebView2 v=null){
         await Task.Delay(370);
-        using (var f=File.Create("../verify/"+label+".png"))await (v??shell.CoreWebView2).CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,f);
+        using (var f=File.Create("verify/"+label+".png"))await (v??shell.CoreWebView2).CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,f);
     }
     async Task Wait(string js) {
         for(int j=0;j<240;j++){await Task.Delay(135); if(await JS("Boolean("+js+")")=="true")return;}
@@ -133,7 +133,8 @@ sealed partial class Splitcast {
         Assert(normal>low && low>0,"Efficiency reduces checks with four active videos");
         for(int i=0;i<4;i++){
             Assert(players[i].web.MemoryUsageTargetLevel==CoreWebView2MemoryUsageTargetLevel.Low,"Lower memory target for player "+(i+1));
-            Assert(await CheckVideo(i)=="[true,true,true,true,true]","Screen "+(i+1)+" continues playing in efficiency mode");
+            string video=await CheckVideo(i);
+            Assert(video=="[true,true,true,true,true]","Screen "+(i+1)+" continues playing in efficiency mode "+video);
         }
         await JS("$('#efficiency').click()");
         await Task.Delay(260);
@@ -252,13 +253,13 @@ sealed partial class Splitcast {
         Assert(await JS("teams.length===0")=="true","Remove a favorite team");
     }
     async Task ScoreChecks(){
-        var file="../verify/feedcheck.json";
+        var file="verify/feedcheck.json";
         if(File.Exists(file)){
             var real=ParseScores(File.ReadAllText(file));
             Assert(real.Count==12 && json.Serialize(real).Contains("6:18 - 1st"),"Parse saved scoreboard samples across six competitions");
         }
-        if(File.Exists("../verify/sample-boards.json")){
-            var sample=ParseScores(File.ReadAllText("../verify/sample-boards.json"));
+        if(File.Exists("verify/sample-boards.json")){
+            var sample=ParseScores(File.ReadAllText("verify/sample-boards.json"));
             Assert(sample.Count==12,"Decode complete feed records with additional statistics, broadcasts and links");
             await JS("window.beforeFeed=new Map(feed);feed.clear()");
             await JS("(()=>{const raw="+json.Serialize(sample)+@";
@@ -267,7 +268,7 @@ sealed partial class Splitcast {
                 }
                 paintScores();
             })()");
-            if(File.Exists("../verify/sample-marks.json") && File.Exists("../verify/extra-marks.json")){
+            if(File.Exists("verify/sample-marks.json") && File.Exists("verify/extra-marks.json")){
                 await Wait("$$('#scoreCards .emblem.loaded').length>=8");
                 Assert(await JS("!!$('#scoreCards img[src$=\"/500/vgk.png\"]') && $$('#scoreCards .emblem.loaded').length>=8")=="true","Render saved club marks, including retrying a missing scoreboard image");
             }

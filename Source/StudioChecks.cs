@@ -10,6 +10,8 @@ sealed partial class Splitcast {
         const string head="<!doctype html><style>iframe{width:80vw;height:44vw}</style>";
         const string fake="<iframe title='Video player' allowfullscreen src='https://prompt.invalid/fake'></iframe>";
         const string ok="<iframe name='match' id='stream' src='https://player.invalid/embed'></iframe>";
+        if(uri.EndsWith("/stream/empty-listing-test"))
+            return head+"<body>Stream sources<p>No sources are listed for this event.</p></body>";
         if(uri=="https://prompt.invalid/fake")
             return "<!doctype html><body style='background:white'><h2>vipbox.gd</h2>Please install <b>Opera GX</b> to unlock the content.<button onclick='top.postMessage(12345,\"*\")'>PROCEED</button></body>";
         if(uri.EndsWith("/stream/guard-test"))
@@ -26,6 +28,7 @@ sealed partial class Splitcast {
           <div id='media' class='jwplayer jw-state-idle'>
           <video playsinline style='width:92vw;height:52vw'></video>
           <button onclick='window.adClicked=true'>Play</button></div>
+          <div id='trigger_mask'><button onclick='window.adClicked=true'>Explore offers at this site</button></div>
           <script>
             const host=document.getElementById('media'),vid=document.querySelector('video');
             window.adClicked=false;window.requests=0;
@@ -187,6 +190,12 @@ sealed partial class Splitcast {
         Assert(await JS("trial.auto&&trial.seen.length===8&&trial.games.every(g=>!testBatch.includes(g))&&muted")=="true","Try next four skips every game from the previous round");
         await JS("$('#trialClose').click();data.live=freshGuide;draw()");
         Assert(await JS("count===2&&guide&&!active()&&JSON.stringify(remembered)===priorSaved")=="true","A second automatic test also restores the original layout");
+        await JS(@"data.live=[parse('https://vipbox.gd/nba/stream/empty-listing-test'),...freshGuide];beginTrial()");
+        await Wait("trial&&seats[0].status==='noListing'&&seats[1].health==='watching'");
+        var continuing=players[1];
+        await Wait("trial&&trial.skipped===1&&trial.since>0");
+        Assert(continuing==players[1]&&await JS("trial.seen.length===5&&trial.games.every(g=>!g.includes('empty-listing-test'))&&muted&&JSON.stringify(remembered)===priorSaved")=="true","A countdown with no sources is replaced without restarting a working screen or changing Restore");
+        await JS("endTrial(false);data.live=freshGuide;draw()");
         await JS("layout(4);choose(data.live[0]);choose(data.live[1]);choose({...data.live[2],url:'https://vipbox.gd/nba/stream/ended'});choose({...data.live[3],url:'https://vipbox.gd/nhl/stream/ended'})");
         await Wait("seats[0].health==='watching'&&seats[1].health==='watching'&&seats[2].state==='error'&&seats[3].state==='error'");
         var one=players[0];var two=players[1];
@@ -220,6 +229,7 @@ sealed partial class Splitcast {
         await Wait("seats[0].state==='playing'&&seats[0].status==='player'&&!seats[0].verified&&!$('[data-seat=\"0\"] .kick').hidden");
         await Task.Delay(2200);
         var idle=players[0];
+        Assert(await frames[idle.web].ExecuteScriptAsync("document.getElementById('trigger_mask').inert && !document.getElementById('trigger_mask').getClientRects().length && !adClicked")=="true","An inert hidden promotion cannot block player startup and receives no click");
         Assert(await frames[idle.web].ExecuteScriptAsync("requests===1&&!adClicked&&!vid.srcObject")=="true"&&idle.web.IsMuted&&layers[0].Region!=null,"An idle SDK receives one muted start request and stays covered if it rejects");
         await JS("$('[data-seat=\"0\"] .kick').click()");
         await Wait("seats[0].verified&&seats[0].health==='watching'");
@@ -277,8 +287,10 @@ sealed partial class Splitcast {
         await JS("document.querySelector('[data-step=reset]').click()");
         await Wait("seats[0].timing==='seek:0'");
         Assert(await frames[players[0].web].ExecuteScriptAsync("Math.abs(vid.currentTime-4)<.12")=="true","Reset the added delay");
-        // Keep the finite replay running during the layout checks on slower PCs.
-        await frames[players[0].web].ExecuteScriptAsync("vid.playbackRate=0.25;vid.play()");
+        // The seek test used a short recording. Switch back to the ongoing
+        // feed so its end cannot race the subsequent layout assertions.
+        await frames[players[0].web].ExecuteScriptAsync("vid.srcObject=test.captureStream(15);vid.play().catch(()=>{})");
+        await Wait("seats[0].timing==='live'&&seats[0].health==='watching'");
         await JS("$('#syncClose').click();sound(0);draw();receiveScores({league:'nba',events:[flagClose]});paintScores();$('#smart').click()");
         await Wait("smartLead===1");
         await Task.Delay(270);

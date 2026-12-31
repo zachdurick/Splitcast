@@ -214,7 +214,7 @@ function configureTest(){
   const ready=empty?liveCandidates().length>=4:count===4&&current().every(p=>p.g);
   b.disabled=!!trial||!ready;
   hint.textContent=trial?'Finish the current check first.':!ready?empty?'Refresh the guide. Four live listings are required.':'Open four games or clear the grid first.':
-    (empty?'Opens four listings muted. ':'Checks your four games. ')+'Looks for 20 seconds of simultaneous video within one minute. Check the pictures for ads.';
+    (empty?'Opens four listings muted. Skips listings with no sources when automatic switching is on. ':'Checks your four games. ')+'Looks for 20 seconds of simultaneous video within one minute. Check the pictures for ads.';
   b.onclick=()=>beginTrial();
 }
 function beginTrial(previous=[]){
@@ -233,6 +233,7 @@ function beginTrial(previous=[]){
   if(!auto)current().forEach((p,i)=>{if(!playing(p))start(i,false,450*i);});
   trial.games=current().map(p=>gameUrl(p.g));
   trial.seen=previous.concat(trial.games);
+  trial.skipped=0;
   $('#trialBox').hidden=false;$('#trialKeep').hidden=!auto;$('#trialClose').textContent='End test';
   draw();trial.interval=setInterval(()=>tickTrial(),500);tickTrial();
 }
@@ -240,6 +241,19 @@ function tickTrial(now=performance.now()){
   const q=trial;if(!q||q.done)return;
   const elapsed=(now-q.started)/1000;
   if(!sameTrialGames(q)){refreshTrialControls(q);return;}
+  if(q.auto&&elapsed<35&&q.skipped<4&&autoRetry&&autoSwitch&&!modal&&!drag&&focus<0&&!document.hidden){
+    // Only an empty-grid test may change events. Try one replacement per
+    // tick, after same-game recovery has finished, with the original deadline.
+    const i=current().findIndex(p=>p.mode==='auto'&&p.state==='error'&&!p.verified&&p.status==='noListing');
+    const next=i>=0&&untriedGames(q.seen)[0];
+    if(next){
+      const old=seats[i];
+      seats[i]={...make(next),on:old.on,volume:old.volume};
+      q.seen.push(gameUrl(next));q.games=current().map(p=>gameUrl(p.g));
+      q.skipped++;q.since=q.best=0;
+      start(i,true);draw();
+    }
+  }
   const recent=current().map(p=>!document.hidden&&!drag&&!modal&&focus<0&&p.state==='playing'&&p.mode==='auto'&&p.status==='player'&&p.verified===true&&p.health==='watching'&&p.moved>q.started&&now-p.moved<=(efficient?6600:4000));
   const total=recent.filter(Boolean).length;
   if(total<4||now-q.last>2000)q.since=0;
@@ -252,7 +266,7 @@ function tickTrial(now=performance.now()){
   const failures=current().map((p,i)=>recent[i]?'':String(i+1)).filter(Boolean);
   const result=q.passed?'4 of 4 videos advanced together for 20s':q.done?'Not confirmed · Best overlap '+Math.floor(q.best)+'s':total+' of 4 advancing · '+Math.floor(streak)+' / 20s together';
   $('#trialLine').textContent=result;
-  const blocked=q.prompts?q.prompts+(q.prompts===1?' prompt':' prompts')+' blocked · ':'';
+  const blocked=(q.skipped?q.skipped+' without sources skipped · ':'')+(q.prompts?q.prompts+(q.prompts===1?' prompt':' prompts')+' blocked · ':'');
   $('#trialDetail').textContent=(failures.length?'Check '+failures.join(', ')+' · ':'')+blocked+(q.done?'Check pictures for ads.':Math.max(0,Math.ceil(60-elapsed))+'s left');
   if(q.done&&!q.passed){
     const redirects=current().map((p,i)=>p.redirected&&p.state==='error'?String(i+1):'').filter(Boolean);
@@ -262,7 +276,14 @@ function tickTrial(now=performance.now()){
   if(q.done){clearInterval(q.interval);refreshTrialControls(q);}
 }
 function sameTrialGames(q){
-  return count===4&&current().every(p=>p.g&&q.games.includes(gameUrl(p.g)));
+  if(count!==4)return false;
+  const remaining=q.games.slice();
+  return current().every(p=>{
+    if(!p.g)return false;
+    const at=remaining.indexOf(gameUrl(p.g));
+    if(at<0)return false;
+    remaining.splice(at,1);return true;
+  });
 }
 function untriedGames(seen){
   const skip=new Set(seen);

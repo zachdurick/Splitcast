@@ -129,10 +129,11 @@ board.addEventListener('pointercancel',e=>endMove(e));
 board.addEventListener('lostpointercapture',e=>endMove(e));
 window.addEventListener('blur',()=>endMove());
 
-const sourceProblem=s=>['noFeed','mediaError','news'].includes(s);
+const sourceProblem=s=>['noListing','noFeed','mediaError','news'].includes(s);
 const needsReview=s=>sourceProblem(s)||['blocked','preview','unverified'].includes(s);
-const faultLabel={noFeed:'The provider marked this stream offline.',mediaError:'The player could not load the video.',news:'This source opened a news page.'};
+const faultLabel={noListing:'VIP Box has not listed a stream for this game yet.',noFeed:'The provider marked this stream offline.',mediaError:'The player could not load the video.',news:'This source opened a news page.'};
 const healthLabels={
+  noListing:['No sources yet','bad'],
   noFeed:['Stream offline','bad'],mediaError:['Playback error','bad'],news:['No stream here','bad'],
   starting:['Starting','wait'],watching:['Playing','ok'],buffering:['Buffering','wait'],
   paused:['Paused','idle'],ended:['Ended','idle'],opening:['Opening','wait'],

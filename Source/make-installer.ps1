@@ -2,7 +2,7 @@
 param([string]$Destination)
 $ErrorActionPreference='Stop'
 $folder=Split-Path $PSScriptRoot -Parent
-if(!$Destination){$Destination=Join-Path (Split-Path $folder -Parent) 'Splitcast-2.1.6-Setup.msi'}
+if(!$Destination){$Destination=Join-Path $folder 'Splitcast-2.1.6-Setup.msi'}
 $Destination=[IO.Path]::GetFullPath($Destination)
 if(Test-Path -LiteralPath $Destination){throw "Choose a new output filename."}
 $work=Join-Path ([IO.Path]::GetTempPath()) ('SplitcastPackage-'+[Guid]::NewGuid().ToString('N'))
