@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Splitcast • Browser multiview</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c6fa60;--line:#2b323b;--hint:#b2bbc6;font:14px 'Segoe UI',system-ui,sans-serif;background:#090c10;color:#f6f8fa}
+body{margin:0;height:100dvh;display:flex;flex-direction:column}
+header,.actions,.group,.bar,.tools,.pick,footer,.modes{display:flex;align-items:center;gap:8px}
+header{min-height:70px;padding:10px 21px;border-bottom:1px solid var(--line);justify-content:space-between;display:grid;grid-template-columns:1fr auto 1fr}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-1px;font-weight:750;font-size:23px}
+.brand small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--hint);margin-left:6px}
+.brand svg{color:var(--lime);width:31px}
+.actions{justify-self:end}
+button,a{font-family:inherit;font-size:13px;line-height:1.15;font-weight:600;cursor:pointer;padding:9px 12px;border:1px solid var(--line);border-radius:8px;color:inherit;background:#151a20;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;white-space:nowrap}
+button:hover,a:hover{background:#252c35}
+button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button svg,a svg{pointer-events:none;width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button[aria-pressed=true]{background:#2a381a;color:var(--lime);border-color:#435333}
+button.primary{color:#0c1409;background:var(--lime);border-color:transparent;font-weight:700}
+button.primary:hover{background:#dbff93}
+.modes{padding:4px;background:#101419;border:1px solid var(--line);border-radius:12px;gap:3px}
+.modes button{background:transparent;border:1px solid transparent;padding:7px 15px}
+.modes [aria-pressed=true]{color:var(--lime);background:#29341e;border-color:#39492c}
+#info{display:flex;align-items:center;gap:15px;margin:12px 17px 0;padding:12px 16px;background:#141a21;border-radius:10px;color:#d3dce6;line-height:1.5}
+#info b{color:white}
+#info div{flex:1}
+#info a{color:var(--lime)}
+#grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;padding:14px 17px 6px}
+#grid[data-n="2"]{grid-template-rows:minmax(0,1fr)}
+#grid[data-n="3"]{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+#grid[data-n="3"] section:first-child{grid-row:span 2}
+#grid.focus{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+section{background:#11161c;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;container-type:inline-size}
+section.heard{border-color:var(--lime)}
+.view{flex:1;min-height:0;position:relative;overflow:hidden;background:black}
+.empty{position:absolute;inset:0;display:grid;justify-items:center;place-content:center;text-align:center;background:radial-gradient(ellipse at top,#18222c,#0e1217 80%);padding:9px;gap:10px}
+.empty strong{font-size:clamp(14px,4.3cqw,19px);font-weight:650;max-width:86cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty small{font-size:12px;color:var(--hint)}
+.empty .num{width:34px;height:34px;border:1px solid #455363;border-radius:10px;background:#202935;display:grid;place-items:center;font-weight:700;color:#d3dce6;margin-bottom:4px}
+.bar{min-height:42px;padding:4px 9px;gap:5px}
+.bar button{padding:6px;background:transparent;border-color:transparent;color:#c3ced9}
+.bar button:hover{background:#27303a;color:white}
+.bar button[aria-pressed=true]{color:var(--lime)}
+.bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;min-width:0;flex:1}
+.bar .id{font-size:12px;color:#11170b;background:var(--lime);font-weight:700;border-radius:5px;min-width:21px;text-align:center;padding:3px;margin-right:3px}
+video{position:absolute;object-fit:fill;max-width:none;pointer-events:none}
+.view.cropping{touch-action:none;cursor:crosshair;outline:2px solid var(--lime);outline-offset:-2px}
+.box{position:absolute;pointer-events:none;border:2px solid var(--lime);box-shadow:0 0 0 200vw #030609a0}
+.tip{position:absolute;pointer-events:none;background:#131c22e0;border-radius:6px;padding:6px 10px;top:6px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+footer{min-height:37px;justify-content:space-between;color:var(--hint);padding:6px 19px;font-size:12px}
+footer div{display:flex;align-items:center;gap:8px}
+#count:before{content:"";height:7px;width:7px;background:#6f8296;border-radius:50%}
+#count.on:before{background:var(--lime)}
+#note{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);max-width:90vw;color:white;background:#242f3b;border:1px solid #455262;box-shadow:0 6px 24px #0007;padding:13px 18px;border-radius:9px;z-index:10;pointer-events:none;text-align:center}
+body.tv header,body.tv footer,body.tv #info,body.tv .bar{display:none}
+body.tv #grid{gap:3px;padding:0;background:#000}
+body.tv section{border:0;border-radius:0}
+#leave{position:fixed;right:10px;top:10px;display:none;opacity:.12;z-index:9}
+body.tv #leave{display:flex}
+#leave:hover,#leave:focus{opacity:1}
+[hidden]{display:none!important}
+@container(max-width:435px){.bar{gap:1px;padding:3px 5px}.bar button{padding:5px}.bar button span{display:none}.bar b{font-size:11px}}
+@media(max-height:680px){header{min-height:52px;padding:5px 13px}#info{font-size:12px;padding:7px 10px;margin:7px 12px 0}#grid{padding:8px 12px 0;gap:7px}.empty{gap:5px}.empty .num{display:none}.empty small{font-size:11px}.bar{min-height:34px}footer{min-height:27px}}
+@media(max-width:1000px){.brand small,.actions button span,footer #keys{display:none}.modes button{padding:6px 12px}.actions button{padding:8px}.brand{font-size:20px}}
+@media(max-width:650px){.brand span,#info a,.empty .num,.empty small{display:none}header{padding:5px 9px;gap:4px}.modes button{padding:7px}.actions{gap:3px}#grid{gap:5px;padding:7px}#grid[data-n="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pick{flex-wrap:wrap;justify-content:center}.pick>*{padding:6px;font-size:11px}}
+</style></head>
+<body data-lineup="SPLITCAST_LINEUP">
+<header>
+<div class="brand"><svg viewBox="0 0 38 32" fill="currentColor"><path d="M8 2h10l-8 28H0zM21 2l17 14-25 14z"/></svg><span>Splitcast</span><small>BROWSER</small></div>
+<div class="modes" aria-label="Layout"></div>
+<div class="actions"><button id="help" title="Instructions" aria-label="Instructions">?</button><button id="mute" aria-label="Mute all"></button><button id="theater" title="Theater (F)"></button><button id="stop" title="Stop all tabs" disabled></button></div>
+</header>
+<div id="info"><div><b>Start each game in its own tab.</b> Choose <b>Add tab</b> below and select the playing tab with audio. Use <b>Crop</b> to frame the game. Keep those tabs open. Only pick game tabs you want to display here.</div><a href="https://vipbox.gd/schedule/livenow" target="_blank" rel="noopener noreferrer">Game guide ↗</a><button id="hide" aria-label="Dismiss instructions">×</button></div>
+<main id="grid"></main>
+<button id="leave">Exit theater</button>
+<footer><div id="count"></div><span id="keys">1–4 &nbsp; Sound &nbsp;·&nbsp; M &nbsp; Mute &nbsp;·&nbsp; F &nbsp; Theater &nbsp;·&nbsp; Esc &nbsp; Back</span><div>Local only · No video uploads</div></footer>
+<div id="note" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={two:'M2 4h20v16H2zM12 4v16',three:'M2 4h20v16H2zM14 4v16m0-8h8',four:'M2 4h20v16H2zM12 4v16M2 12h20',plus:'M5 12h14M12 5v14',stop:'M5 5h14v14H5z',audio:'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',mute:'M3 9h4l6-5v16l-6-5H3zM16 9l6 6m0-6-6 6',crop:'M6 2v16h16M2 6h16v16',zoom:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',close:'M6 6l12 12M6 18L18 6',swap:'M4 7h16l-4-4M20 17H4l4 4',reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',back:'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+const label=(el,k,t,caption=true)=>{el.innerHTML=icon(k)+(caption?'<span>'+t+'</span>':'');el.title=t;el.setAttribute('aria-label',t);return el};
+const btn=(k,t,action,caption=true)=>{const el=label(document.createElement('button'),k,t,caption);el.onclick=action;return el};
+const grid=$('grid'),seats=[],full={x:0,y:0,w:1,h:1};
+let n=4,focus=-1,solo=-1,previous=-1,picking=false,timeout,editing=null,lineup=[];
+try{lineup=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(document.body.dataset.lineup),v=>v.charCodeAt(0))));if(!Array.isArray(lineup))lineup=[]}catch{}
+if(lineup.length>=2&&lineup.length<=4)n=lineup.length;
+const notice=t=>{clearTimeout(timeout);$('note').textContent=t;$('note').hidden=false;timeout=setTimeout(()=>$('note').hidden=true,4200)};
+const hasAudio=s=>!!s.stream?.getAudioTracks().some(t=>t.readyState==='live');
+const stopStream=stream=>stream?.getTracks().forEach(t=>t.stop());
+const clip=(value,min,max)=>Math.min(max,Math.max(min,value));
+function fit(s){
+  const v=s.v,W=v.videoWidth,H=v.videoHeight,w=s.view.clientWidth,h=s.view.clientHeight;
+  if(!W||!H||!w||!h)return;
+  const r=editing===s?full:s.crop, scale=Math.min(w/(r.w*W),h/(r.h*H));
+  const width=W*scale,height=H*scale,x=(w-width*r.w)/2-r.x*width,y=(h-height*r.h)/2-r.y*height;
+  Object.assign(v.style,{width:width+'px',height:height+'px',left:x+'px',top:y+'px',clipPath:'inset('+
+    [r.y,1-r.w-r.x,1-r.h-r.y,r.x].map(k=>Math.max(0,k*100)+'%').join(' ')+')'});
+  s.rect={x,y,width,height};
+}
+function edit(s){
+  if(editing){
+    const a=editing;editing=null;a.view.classList.remove('cropping');a.tip.hidden=a.box.hidden=true;a.anchor=null;fit(a);
+    label(a.trim,'crop','Crop');
+    if(s===a)return;
+  }
+  if(!s?.stream||!s.v.videoWidth)return;
+  editing=s;s.tip.hidden=false;s.view.classList.add('cropping');fit(s);label(s.trim,'close','Cancel');
+}
+function point(s,e){
+  const r=s.view.getBoundingClientRect(),t=s.rect;
+  return {x:clip((e.clientX-r.left-t.x)/t.width,0,1),y:clip((e.clientY-r.top-t.y)/t.height,0,1)};
+}
+function select(s,e){
+  const p=point(s,e),a=s.anchor;
+  return {x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.abs(a.x-p.x),h:Math.abs(a.y-p.y)};
+}
+function listen(i){
+  if(i>=0&&!hasAudio(seats[i])){notice('Use Replace and enable tab audio in the chooser.');return}
+  if(i>=0)previous=i;
+  solo=solo===i?-1:i;
+  draw();
+}
+function remove(s,refresh=true){
+  if(editing===s)edit(null);
+  const old=s.stream;s.stream=null;s.v.srcObject=null;stopStream(old);s.crop=full;
+  if(solo===s.id)solo=-1;if(focus===s.id)focus=-1;
+  if(refresh)draw();
+}
+async function share(s){
+  if(picking)return;
+  if(!navigator.mediaDevices?.getDisplayMedia){notice('Open this file in Chrome or Edge on a computer.');return}
+  picking=true;let next;
+  try{
+    next=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30}},audio:{suppressLocalAudioPlayback:true},selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude',systemAudio:'exclude'});
+    const track=next.getVideoTracks()[0];
+    if(!track||track.getSettings().displaySurface!=='browser'){stopStream(next);notice('Choose a single game tab. Windows and entire screens are not accepted.');return}
+    if(s.id>=n||track.readyState!=='live'){stopStream(next);return}
+    const old=s.stream,crop=s.crop;
+    if(editing===s)edit(null);
+    s.v.muted=true;s.v.srcObject=next;
+    try{await s.v.play();if(track.readyState!=='live')throw Error('Ended')}
+    catch(err){s.v.srcObject=old;s.crop=crop;if(old)s.v.play().catch(()=>{});throw err}
+    s.stream=next;s.crop=full;stopStream(old);
+    track.onended=()=>{if(s.stream===next){remove(s);notice('Sharing stopped for screen '+(s.id+1))}};
+    if(!seats.some(a=>a!==s&&a.stream)&&hasAudio(s))solo=previous=s.id;
+    if(!hasAudio(s)&&solo===s.id)solo=-1;
+    draw();
+    if(!hasAudio(s))notice('Tab added without sound. Enable tab audio in the chooser to listen.');
+  }catch(e){
+    stopStream(next);draw();notice(e.name==='NotAllowedError'||e.name==='AbortError'?'No tab added.':'Could not display the tab. Check that the game plays in your browser.');
+  }finally{picking=false}
+}
+function zoom(s){edit(null);focus=focus===s.id?-1:s.id;draw()}
+function draw(){
+  let total=0;
+  if(seats.some(s=>s.stream&&s.id>=n))n=4;
+  grid.classList.toggle('focus',focus>=0);grid.dataset.n=n;
+  for(const s of seats){
+    const yes=!!s.stream;if(yes)total++;
+    s.tile.hidden=s.id>=n||(focus>=0&&s.id!==focus);
+    s.tile.classList.toggle('heard',s.id===solo);
+    s.empty.hidden=yes;s.bar.hidden=s.v.hidden=!yes;
+    s.v.muted=s.id!==solo;
+    label(s.sound,s.id===solo?'audio':'mute',s.id===solo?'Mute this tab':'Listen to this tab',false);
+    s.sound.setAttribute('aria-pressed',String(s.id===solo));
+    label(s.grow,focus===s.id?'back':'zoom',focus===s.id?'Return to grid':'Expand',false);
+    if(yes)fit(s);
+  }
+  $('stop').disabled=!total;$('count').textContent=total+' of '+n+' tabs connected';$('count').classList.toggle('on',total>0);
+  label($('mute'),solo<0?'mute':'audio',solo<0?'Sound off':'Sound on');$('mute').disabled=total===0;
+  for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',String(+b.dataset.n===n&&focus<0));
+}
+function theater(){
+  edit(null);
+  const on=document.body.classList.toggle('tv');
+  if(on){document.documentElement.requestFullscreen?.().catch(()=>{});notice('Press Esc to return to the controls')}
+  else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function add(i){
+  const s={id:i,crop:full,stream:null},g=lineup[i],tile=document.createElement('section');
+  tile.innerHTML='<div class="view"><video muted autoplay playsinline hidden></video><div class="empty"><div class="num">'+(i+1)+'</div><strong></strong><div class="pick"></div><small>Select a tab with a playing game</small></div><div hidden class="box"></div><div hidden class="tip">Drag around the game · Esc to cancel</div></div><div class="bar" hidden><span class="id">'+(i+1)+'</span><b></b></div>';
+  const q=t=>tile.querySelector(t);
+  Object.assign(s,{tile,view:q('.view'),v:q('video'),empty:q('.empty'),bar:q('.bar'),box:q('.box'),tip:q('.tip')});
+  const name=String(g?.title||('Screen '+(i+1))).slice(0,140);
+  q('strong').textContent=name;q('b').textContent='Screen '+(i+1);q('b').title='Double-click to rename';
+  const slot=btn('plus','Add tab',()=>share(s));slot.className='primary';q('.pick').append(slot);
+  if(g?.url)try{
+    const url=new URL(g.url);
+    if(url.origin==='https://vipbox.gd'&&!url.username&&!url.password&&url.pathname.includes('/stream/')){
+      const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open game ↗';q('.pick').prepend(a);
+    }
+  }catch{}
+  q('b').ondblclick=()=>{const t=prompt('Screen name',q('b').textContent)?.trim();if(t)q('b').textContent=t.slice(0,80)};
+  s.sound=btn('mute','Listen',()=>listen(i),false);
+  s.trim=btn('crop','Crop',()=>edit(s));s.grow=btn('zoom','Expand',()=>zoom(s),false);
+  s.bar.append(s.sound,s.trim,btn('reset','Reset crop',()=>{edit(null);s.crop=full;fit(s)},false),btn('swap','Replace tab',()=>share(s),false),s.grow,btn('close','Stop sharing',()=>remove(s),false));
+  s.v.onresize=()=>fit(s);
+  s.view.ondblclick=()=>{if(s.stream&&!editing)zoom(s)};
+  s.view.onpointerdown=e=>{
+    if(editing!==s||e.button!==0||!s.rect)return;
+    e.preventDefault();s.anchor=point(s,e);s.view.setPointerCapture(e.pointerId);
+  };
+  s.view.onpointermove=e=>{
+    if(!s.anchor)return;
+    const r=select(s,e),t=s.rect;s.box.hidden=false;
+    Object.assign(s.box.style,{left:t.x+r.x*t.width+'px',top:t.y+r.y*t.height+'px',width:r.w*t.width+'px',height:r.h*t.height+'px'});
+  };
+  s.view.onpointerup=e=>{
+    if(!s.anchor)return;
+    const r=select(s,e);s.anchor=null;s.box.hidden=true;
+    if(r.w<.05||r.h<.05){notice('Drag a box around the picture.');return}
+    s.crop=r;edit(null);
+  };
+  s.view.onpointercancel=()=>{s.anchor=null;s.box.hidden=true};
+  grid.append(tile);seats.push(s);new ResizeObserver(()=>fit(s)).observe(s.view);
+}
+[2,3,4].forEach((k,j)=>{
+  const b=btn(['two','three','four'][j],String(k),()=>{
+    if(seats.slice(k).some(s=>s.stream)){notice('Stop the tabs above screen '+k+' before switching layouts.');return}
+    edit(null);focus=-1;n=k;draw()
+  });b.dataset.n=k;b.title=k+' screens';document.querySelector('.modes').append(b);
+});
+for(let i=0;i<4;i++)add(i);
+$('help').onclick=()=>$('info').hidden=!$('info').hidden;
+$('hide').onclick=()=>$('info').hidden=true;
+$('mute').onclick=()=>listen(solo>=0?-1:hasAudio(seats[previous]||{})?previous:seats.findIndex(hasAudio));
+label($('theater'),'zoom','Theater').onclick=$('leave').onclick=theater;
+function stopAll(){seats.forEach(s=>remove(s,false));draw()}
+label($('stop'),'stop','Stop all').onclick=stopAll;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('tv')});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const k=e.key.toLowerCase();
+  if(k==='escape'){
+    if(editing)edit(null);
+    else if(document.body.classList.contains('tv'))theater();
+    else{focus=-1;draw()}
+  }else if(k==='m')$('mute').click();
+  else if(k==='f')theater();
+  else if(/^[1-4]$/.test(k)&&seats[k-1].stream)listen(+k-1);
+});
+window.addEventListener('pagehide',stopAll);draw();
+</script></body></html>

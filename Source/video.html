@@ -1,0 +1,8 @@
+<!doctype html><body style="background:#134">
+<video muted autoplay playsinline style="width:96vw;height:54vw"></video><script>
+const test=document.createElement('canvas');test.width=480;test.height=270;
+const vid=document.querySelector('video');
+vid.srcObject=test.captureStream(15);
+let f=0; setInterval(()=>{let ctx=test.getContext('2d');ctx.fillStyle='#074';ctx.fillRect(0,0,480,270);ctx.fillStyle='#bcec59';ctx.fillRect(f++%470,10,10,250);},60);
+</script>
+<div style="position:fixed;inset:0;background:orange">Second overlay</div>

@@ -1,0 +1,352 @@
+SPLITCAST    /    WINDOWS x64    /    2.1.6
+
+FIRST RUN
+
+Close Splitcast before updating. Double-click the MSI and choose
+Install. Open Splitcast from the desktop or Start menu. Look for
+Splitcast 2.1.6 in the title bar.
+
+For a portable copy, extract the entire ZIP to a new folder. In the
+Splitcast folder, open Splitcast.exe. Keep the two DLL files next
+to the app. This uses the same profile as the installed version.
+Your old shortcuts still point to the installed copy.
+
+Windows needs .NET Framework 4.8 and Microsoft Edge WebView2 Runtime.
+This personal build is unsigned. Keep Windows protections enabled.
+Microsoft provides the WebView2 Runtime at
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+NEW IN 2.1.6
+
+When an embedded player has a playlist but is waiting to start,
+Splitcast asks the selected player to play. If it stays idle, try
+the green Play button once, then Sources. Splitcast does not press
+buttons on a web page or install anything from a stream.
+
+BROWSER TABS
+
+If the stream works in a regular browser, click Browser tabs in the
+toolbar (the green window icon in a small window), then Open browser
+grid. It opens a local HTML page containing the current game links.
+The local copy in %LOCALAPPDATA%\Splitcast\Splitcast-Tabs.html is
+replaced when you open a new browser grid.
+
+You can also double-click Splitcast-Tabs.html from the ZIP. Open in
+desktop Chrome or Edge, not a document preview. No install needed.
+
+1. Open each game in a separate tab in the same browser. Confirm it
+   is playing. The grid cannot revive an unavailable or blocked feed.
+2. In Splitcast, click Add tab. In the browser picker choose only a
+   game tab. Enable tab audio for sound. Repeat for each screen.
+3. Click Crop and drag around the game. Keep the source tabs open
+   and avoid scrolling or navigating them. Reset and crop again if
+   the page changes. Double-click a picture to enlarge or restore.
+4. Use 1 to 4 to listen to one game, M for mute, F for theater.
+   Stop all ends every share. Closing the board also ends sharing.
+
+The board displays the selected tabs locally with no recording or
+upload. Pop-ups and ads on the source site are still possible.
+Cropping is visual only. Anything inside the chosen tab can be seen
+until you stop sharing. Never select a private tab. Some providers
+block capture or display a blank picture. This browser mode does
+not change those restrictions.
+
+NEW IN 2.1.5
+
+Splitcast waits for a picture before resizing a video. This leaves
+the original start controls in place while the stream loads. Failed
+sources now give way to untried options for the same game first.
+
+After an automatic test with no verified players, choose Try next 4
+to check four different live listings when available. Changing a game
+stops the timer. Choose Keep games to save this new lineup or Close
+test to leave your previous lineup available in Restore.
+
+Automatic mode keeps unverified screens covered. Page shows the
+original site. Some banner ads are filtered, but others may appear.
+Never install a browser or extension from a stream prompt.
+
+NEW IN 2.1.4
+
+Splitcast distinguishes a provider reporting an offline broadcast,
+a media playback error and a known sports news page in a player.
+When automatic retries and source switching are enabled, it tries
+other listed sources for the same match within the retry limit.
+If no video appears, choose Sources to try one manually or Guide
+to change games.
+
+Look for actual play on each screen. The four-game check measures
+video movement. It cannot identify a match or verify what a video
+shows. A live guide entry can lead to an unavailable player.
+Ignore download, fake verification and extension offers inside
+third-party pages. The app never needs those to play a match.
+
+NEW IN 2.1.3
+
+Splitcast now clips each unverified player window in automatic mode.
+You can choose Sources or Guide from Splitcast while it waits for a
+picture. The source list ignores Skip to content and links that only
+jump to a different part of the page. Two observed advertising domains
+are filtered from embedded frames.
+
+Live means the provider lists an event in its current schedule. A
+listing does not guarantee a stream. If the provider sends an event
+back to the homepage or supplies no video, try another listed source.
+If none works, Splitcast cannot supply the missing broadcast.
+
+FOUR-GAME PLAYBACK CHECK
+
+Open ? in the toolbar and choose Test 4 live games. With an empty
+grid, this opens four events from the current Live guide with sound
+muted. With four games selected it retries offline screens first and
+checks the whole lineup while keeping any working players running.
+With one to three games open, add the others first. If the guide is
+offline, you can paste four current event links to check them.
+
+Keep the grid visible. The test looks for 20 continuous seconds of
+advancing video on all four screens within one minute. Each player
+reports new frames. Pauses and lost connections interrupt the count.
+The check runs on this computer. No pictures or reports are uploaded.
+Look at the pictures to confirm the right games are showing. The test
+cannot tell a game from an ad included in a video.
+
+After an automatic run, choose Keep games to continue watching or
+Close test to return to the empty grid. Your previous saved lineup
+remains available if you close the test. When multiple games are
+offline, Retry screens reopens only the failed games.
+
+NEW IN 2.1.2
+
+Splitcast hides the full-screen Allow offer seen during live testing.
+It covers recognized short loops and tries another listed source
+when automatic recovery is enabled. The test excludes those clips.
+An ad embedded in the broadcast can still look like a game to the
+player. Check each picture and ignore any install or permission offer.
+
+When VIP Box redirects a game to its home page before loading the
+player, Splitcast can retry the event once with a short delay. The
+delay varies by screen. Recovery still respects your retry settings
+and the two-attempt limit. A listing in Live does not guarantee that
+the provider is sending video.
+
+NEW IN 2.1.1
+
+Splitcast reads both opponents when the guide uses separate team
+labels and badges. Bookmarks no longer appear in an empty Live feed.
+After an embedded player navigates away from a verified video, the
+app checks the new frame again before unmuting it. It also watches
+for install dialogs that appear after a video starts.
+
+NEW IN 2.1
+
+Player checks
+Splitcast covers frames while looking for video and skips recognizable
+install prompts. If you see an ad asking you to install Opera GX or
+anything else, leave it alone. Click the two arrows under the picture
+to choose a different source for the same event. If no source works,
+try another game.
+
+Some players need a click to start. Page and the crosshair show
+third-party content. You may see ads there. Use only the actual
+player's controls. Never accept a download or grant permissions.
+
+Sync
+Open Sync above the games. On the screen that is ahead, press +1 or +5
+to add that many seconds of delay. Use the minus buttons to reduce it
+or the circular arrow to undo the added delay. The readout shows the
+amount added through Sync. Limit means you reached the edge of the
+available video. The maximum requested delay is two minutes.
+
+Live-only players offer Hold 3s. This briefly pauses that game and then
+resumes it. Some players jump straight back to live. Sync is manual and
+cannot measure the original delay from the broadcast. Changing sources
+or reloading a video resets its delay.
+
+Smart multiview
+With at least two games open, click Smart above the games. A playing
+game with a matching live score gets the largest screen during a close
+finish. All other games stay visible. Your audio and screen numbers
+stay the same. A close game keeps the lead until it no longer qualifies.
+When no games qualify, the previous layout returns. Click Smart again
+to turn it off. Manual zoom, hidden scores and stale results take
+priority. Smart uses the same close-game rules as alerts.
+
+Dashboards
+Set up your layout and guide, select Dashboards and enter a name.
+Save up to 12 configurations. Leave Include games checked to keep the
+current lineup, sources and audio mix. Clear it to save a reusable
+layout for another day. Both options save the guide tab, sport filter
+and Smart setting. Open a dashboard by selecting its name. Save again
+under the same name to update it, or use the pencil to rename it.
+Old event links can expire.
+
+FIRST WATCH
+
+The opening scoreboard shows recent, current and upcoming games. Pick
+Live, Schedule, Teams or Saved in the guide. Filter by sport or search
+for a team. Click a game to open it. Select Scores in the guide while
+watching to check other games without stopping your streams.
+
+Use the bookmark to keep an event in Saved. When nothing is playing,
+Saved lets you open the first games in the list together. The original
+two example links are in Saved on a new profile. Those broadcasts may
+have ended. Use the bookmark to remove old games.
+
+You can also paste a VIP Box event address into the search box and press
+Enter. Choose 2, 3 or 4 screens at the top. In the three-game layout,
+the first screen gets the largest picture. If a game needs a click to
+start, use Play inside its player. Some sources start muted.
+
+SCOREBOARD
+
+Choose All games, Live or Following and narrow the list by league.
+Watch and Open event appear only for a matching guide entry. Scores
+only means Splitcast could not identify a unique active event in the
+guide. You can still look it up in Live or paste an event link.
+Scores also appear under larger video panes. Use Hide scores to avoid
+spoilers in the app. A provider's own video overlays remain visible.
+
+Splitcast requests ESPN scoreboard data and team images directly while
+open. Coverage includes NBA, WNBA, NFL, NHL, MLB, college football,
+men's and women's college basketball, the Premier League, La Liga,
+Champions League, MLS, Serie A, Bundesliga, Ligue 1 and Primeira Liga.
+Availability varies. No account or API key is needed. These external
+feeds can change, lag behind play or go offline. Team abbreviations
+stand in for unavailable logos. Scores refresh about once a minute
+during games, less often in Efficiency mode or outside game time.
+An old score is marked with its last update. Scoreboard start times
+use this PC's local time. Unmatched guide times are shown as listed.
+
+ALERTS
+
+Click the star beside a team to follow it, or click a game's bell for
+that event. Open the toolbar bell for recent alerts and preferences.
+Starts and close finishes are on by default. Final results and Windows
+notifications are optional. Keep Splitcast open or minimized to receive
+alerts. Windows settings can silence desktop notifications.
+
+A close finish means a gap of at most six points in basketball or eight
+in American football with five minutes left, one goal in the last five
+minutes of hockey or from the 80th minute of soccer, or two runs from
+the eighth inning of baseball. These alerts need a score and game clock
+or inning. They fire once when a game enters the close range.
+
+KEYS
+
+1 to 4          Listen to one game
+Shift + 1 to 4  Enlarge that game, or press again to return to the grid
+M               Mute all or restore your mix
+G               Show or hide the guide
+S               Open scores
+F or F11        Theater mode with no app controls
+Esc             Leave theater or go back to the grid
+
+Move the pointer to the top or bottom edge in theater to see the toolbar.
+The diagonal arrows under a picture enlarge that game. The other games
+stay loaded. Switching sources or reloading affects just that screen.
+
+MIXING AUDIO
+
+Open Mixer with the sliders button near the top right. The first game
+starts with sound. Click a speaker in the mixer to add or remove that
+game, then drag its slider to set the volume. You can adjust a silent
+game before adding it. The number keys isolate a single game. M mutes
+or restores the entire mix. Individual sites can still require a click
+in the video to enable sound.
+
+FAVORITE TEAMS
+
+Open Teams in the game guide. Enter a team name and press Enter, or
+choose a suggestion. Matching games appear in Teams and move to the
+top of Live and Schedule. Matching uses words in each listing title.
+If a team uses a different name, add the name shown in the guide.
+Click the X on a team to remove it. Saved still holds individual games.
+
+RESTORING YOUR LINEUP
+
+The last games you opened, their sources, screen positions, layout and
+audio levels are remembered on this PC. On your next launch, click
+Restore lineup at the bottom of the guide. You can also use it just
+after Clear all. Click the X next to Restore lineup to forget it. Opening
+a different game starts a new lineup. Links may expire after an event.
+
+LAYOUTS AND DRAG AND DROP
+
+Pick 2, 3 or 4 at the top, then use the down arrow beside 4. With two
+games you can stack them or keep them side by side. With three or four,
+choose Lead left, Lead right or Lead above to make screen 1 bigger.
+Choose Grid for four equal pictures. Splitcast remembers your layout
+for each screen count.
+
+Drag a game's number or title onto another screen. Drop it to swap
+games or fill an empty spot. Press Esc or drop outside a tile to cancel.
+While dragging, the pictures become labeled targets. The players stay
+loaded and audio follows the game. The Swap button also works.
+
+PLAYER STATUS AND AUTOMATIC RECOVERY
+
+Each title shows the player's status. On small screens, hover over the
+screen number to read it. Green means the video is advancing. Amber
+means opening, buffering or reconnecting. Red means offline or frozen.
+Gray can mean paused, ended or a player without readable progress.
+
+After 16 seconds without progress, Splitcast retries the visible video.
+If it freezes again, fails to load or returns without a player, the app
+can try a different source listed for the same game. The limit is two
+automatic attempts per game in five minutes. Paused and ended videos
+do not trigger freeze recovery. Click ? to turn off switching or all
+automatic retries. Where no other source is listed or the player hides
+its status, you may need to choose a source or reload manually.
+
+EFFICIENCY MODE
+
+Click the leaf in the toolbar to reduce how often Splitcast checks
+players and request a lower memory target from WebView2. The leaf turns
+green while this is on. Status changes can take a few extra seconds.
+The video provider still controls stream quality and bandwidth.
+
+CHANGING SCREEN COUNTS
+
+Switching to fewer screens fills empty spaces with games already playing.
+If a running game must close, the app will show you which one first.
+
+IF THE PLAYER DOESN'T APPEAR
+
+1. Use the two opposite arrows below the game to try another listed source.
+   If it fails, click Sources on the error screen to choose again.
+2. Click Page to see the original event page. Select a source if needed.
+   Click Player to fit the video again.
+3. Use the crosshair to pick a frame manually. Scroll over the page
+   until you see the player and click inside the highlighted rectangle.
+4. Refresh the guide or try a game link. If a refresh fails, the previous
+   listings can be out of date. Event availability and playback depend on VIP Box
+   and the stream provider. Guide times are shown as listed by the site.
+
+The app displays the original third-party player and does not record
+or redistribute video. Use broadcasts you are allowed to watch.
+New windows, downloads and unrelated top-level redirects are blocked.
+The app never clicks ads. Ads inside a video and some overlays may remain.
+Ignore prompts to install software, enable notifications or enter payment
+details. Close a screen if you see a suspicious prompt.
+
+Dashboards, bookmarks, teams, alerts, the last lineup and the separate
+browser profile are stored locally under %LOCALAPPDATA%\Splitcast.
+The app does not use your Chrome profile.
+
+FOR DEVELOPERS
+
+The portable folder in the ZIP includes the source and offline tests.
+For simulated source, overlay and playback checks, use Node 18 or later
+to run node Source\regression.cjs. The Windows launcher needs no Node.
+From PowerShell in that folder, run .\Source\build.ps1 to rebuild or
+.\Source\build.ps1 -Check to run the local four-player test. Test pages
+use generated video, sample scores and simulated game links. The test build shortens
+the freeze timer. Tests write to a sibling folder named verify.
+No test pages are embedded in the release EXE. To build a fresh MSI
+after rebuilding the app, use PowerShell 7 on Windows and run
+.\Source\make-installer.ps1 -Destination .\LocalBuild.msi
+
+Microsoft.Web.WebView2.Core.dll and WebView2Loader.dll are Microsoft
+WebView2 SDK components, version 1.0.2365.46, copyright Microsoft
+Corporation. The Microsoft SDK terms apply to these components.
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2365.46

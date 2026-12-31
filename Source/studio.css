@@ -1,0 +1,107 @@
+/* Match the controls to the actual stage width, including a visible guide. */
+#stage{container:watch / inline-size}
+#topline{gap:9px}
+#browserGrid{color:var(--lime)}
+@media(max-width:1210px){
+  #topline #browserGrid span+span{display:none}
+  #topline #browserGrid{padding:0 6px;min-width:30px}
+}
+.message .retry .kick{background:var(--lime);color:#101508;border-color:var(--lime);font-weight:700}
+.message .retry .kick[hidden]{display:none}
+#topline .grow{min-width:0}
+#topline .wide{flex-shrink:0;gap:6px}
+#topline #smart[aria-pressed=true],#topline #sync[aria-pressed=true]{color:var(--lime);border-color:#4c6534;background:#212c1c}
+#topline #smart[aria-pressed=true] .ico{fill:currentColor}
+.tile.featured{box-shadow:0 0 0 1px #c3fa6290,0 0 24px #c3fa6212}
+@container watch (max-width:838px){
+  #topline{gap:6px}
+  #topline #stageTitle span{display:none}
+  #topline .wide{padding:0 8px}
+}
+@container watch (max-width:690px){
+  #topline #dashboards span+span,#topline #smart span+span,#topline #sync span+span{display:none}
+  #topline #dashboards,#topline #smart,#topline #sync{padding:0 6px;min-width:31px}
+  #topline #stageTitle{font-size:14px;line-height:1.15}
+  #topline #stageTitle #back{font-size:12px}
+}
+@container watch (max-width:529px){
+  #topline{gap:4px}
+  #topline .wide{gap:4px;padding:0 6px}
+  #topline #swap,#topline #reset{font-size:0;min-width:30px;gap:0}
+}
+#syncPanel{flex-shrink:0;border-radius:12px;border:1px solid #30353c;background:#16191d;padding:12px 0 6px;margin:10px 0 12px;container:timers / inline-size}
+body.theater #syncPanel,body:has(#syncPanel:not([hidden])) #under{display:none}
+#clocks{display:grid;grid-template-columns:repeat(var(--channels),minmax(0,1fr))}
+#clocks .strip{padding:0 12px}
+#clocks output{color:var(--lime);white-space:nowrap}
+.steps,.syncFoot,.dashRow,.dashField,.dashHeading,.dashConfirm{display:flex;align-items:center;gap:6px}
+.steps{margin-top:8px;background:#0c0e11;height:30px;border:1px solid #30353c;border-radius:7px;padding:1px;gap:2px;justify-content:center}
+.steps button{flex:1;min-width:0;font-size:12px;font-variant-numeric:tabular-nums;padding:0 1px;height:26px;border-radius:5px;color:#e4e8eb}
+.steps button:hover{color:var(--lime);background:#25301f}
+.steps .ico{width:14px}
+.syncFoot{padding:5px 12px 0;font-size:12px;color:var(--dim);justify-content:space-between}
+.syncFoot button{font-size:12px;color:var(--lime);height:24px}
+@container timers (max-width:730px){
+  #clocks .strip{padding:0 5px}
+  #clocks strong{display:none}
+  #clocks .stripHead{justify-content:space-between;gap:2px}
+  #clocks .steps button{font-size:11px}
+  .syncFoot{font-size:11px}
+}
+@container timers (max-width:550px){
+  #clocks .steps{gap:0}
+  #clocks .steps button{font-size:10px}
+  #clocks .steps .ico{width:11px}
+  #clocks output{font-size:10px}
+  #clocks .strip{padding:0 3px}
+}
+#dialog.library{width:min(480px,88vw)}
+#dialog.library h1{overflow-wrap:anywhere}
+#saveDash{background:#101317;padding:13px;border:1px solid #32393f;border-radius:12px}
+.dashField input{min-width:0;flex:1;background:#1d2026;border:1px solid #383e46;color:#f6f7f8;padding:0 11px;height:38px;border-radius:8px;font-size:14px;outline:none}
+.dashField input:focus{border-color:var(--lime)}
+.dashField .primary,.dashConfirm button{height:38px;font-size:13px}
+.dashHeading{font-size:11px;color:#a4abb5;font-weight:650;letter-spacing:1px;text-transform:uppercase;justify-content:space-between;margin:21px 1px 10px}
+#saveDash .auto{font-size:13px;margin:12px 0 0}
+#dashHelp{display:block;font-size:12px;margin-top:9px;color:#a3adb7}
+#dashHelp:empty{display:none}
+.dashRow{border-top:1px solid #2d333b;padding:6px 0;gap:2px}
+.dashMain{min-width:0;flex:1;justify-content:flex-start;text-align:left;font-size:14px;height:56px;gap:12px;color:#eef1f5}
+.dashMain .ico{flex-shrink:0;color:var(--lime);width:25px;height:25px;stroke-width:1.4}
+.dashMain span,.dashMain small{display:block;overflow:hidden;text-overflow:ellipsis}
+.dashMain small{margin-top:3px;color:var(--dim);font-size:12px;font-weight:400}
+.dashRow [data-delete]:hover{color:#ff9178}
+.dashConfirm{justify-content:flex-end}
+#dialog.library #details>p{margin-bottom:14px}
+
+.tile.mini .bar{height:23px}
+.tile.mini .bar button{height:21px}
+.tile.nano .bar [data-act=sources],.tile.nano .bar [data-act=close]{display:none}
+.tile.nano .bar .num{width:13px;height:15px;font-size:10px}
+.tile.nano .bar button .ico{width:12px;height:12px}
+.tile.nano .bar .num:after{width:4px;height:4px;right:-1px;bottom:0}
+@container timers (max-width:455px){
+  #clocks:has([data-clock="3"]) button:is([data-step="5"],[data-step="-5"]){display:none}
+  #clocks output{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:535px){
+  #syncPanel{padding:6px 0 3px;margin:4px 0 6px}
+  .steps{margin-top:4px}
+  .syncFoot{padding-top:0}
+  .syncFoot span{font-size:0}
+  .syncFoot span:before{content:'Delay the game that’s ahead.';font-size:11px}
+}
+
+#trialBox:not([hidden]){display:flex;gap:10px;align-items:center;flex-shrink:0;padding:8px 10px;margin:6px 0 10px;background:#161a1e;border:1px solid #323940;border-radius:10px}
+#trialBox div{flex:1;font-size:13px}
+#trialLine{color:var(--lime)}
+#trialDetail{display:block;font-size:12px;color:var(--dim)}
+#trialBox .wide{height:30px;padding:0 8px;font-size:12px}
+body:has(#trialBox:not([hidden])) #under,body.theater #trialBox:not([hidden]){display:none}
+#testFour .ico{color:var(--lime)}
+@container watch (max-width:490px){
+  #trialBox:not([hidden]){gap:4px;padding:5px}
+  #trialBox div,#trialDetail,#trialBox .wide{font-size:11px}
+  #trialBox .wide{min-width:0;padding:0 5px}
+  #under:has(#retryAll:not([hidden])) #hint{display:none}
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https://a.espncdn.com; base-uri 'none'; form-action 'none'">
+<title>Splitcast</title><style>/*STYLE*/</style>
+</head>
+<body>
+<svg id="sprites" width="0" height="0" aria-hidden="true" style="position:absolute"></svg>
+<header>
+  <div class="identity"><svg viewBox="0 0 38 32" width="36" height="32" fill="currentColor"><path d="M8 2h10l-8 28H0zM21 2l17 14-25 14z"/></svg><span>Splitcast</span></div>
+  <div id="layouts" aria-label="Screen layout"></div>
+  <div class="actions">
+    <button id="bell" data-icon="bell" title="Game alerts and settings" aria-label="Game alerts and settings"></button>
+    <button id="efficiency" title="Efficiency mode" aria-label="Efficiency mode" aria-pressed="false" data-icon="leaf"></button>
+    <button id="help" data-icon="help" title="Controls and shortcuts  (?)"></button>
+    <button id="mixer" title="Audio mixer" aria-label="Audio mixer" aria-pressed="false"><span data-icon="mixer"></span><span class="caption">Mixer</span></button>
+    <button id="mute" title="Mute all  (M)"></button>
+    <span class="divider"></span>
+    <button id="full" class="wide"></button>
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="guide-head"><h1>Game guide</h1><button id="refresh" data-icon="refresh" title="Refresh guide"></button><button id="hide" data-icon="panel" title="Hide guide  (G)"></button></div>
+    <form id="filter"><span data-icon="search"></span><input id="query" autocomplete="off" spellcheck="false" aria-label="Search games or add event link" placeholder="Search or paste a link"><button type="button" id="clear" data-icon="close" title="Clear search"></button></form>
+    <nav id="tabs"><button data-tab="live">Live now</button><button data-tab="all">Schedule</button><button data-tab="scores">Scores</button><button data-tab="teams">Teams</button><button data-tab="saved">Saved</button></nav>
+    <div id="browseTools"><select id="sportPick" aria-label="Filter guide"></select><span id="countGames"></span></div>
+    <section id="teamTools" hidden>
+      <form id="followForm"><input id="teamName" aria-label="Favorite team" maxlength="65" placeholder="Enter a team name" autocomplete="off"><button type="submit" title="Add favorite team" data-icon="plus"></button></form>
+      <div id="teamList"></div>
+    </section>
+    <div id="results"></div>
+    <div id="resumeBox" hidden><button id="resume"><span data-icon="restore"></span><span>Restore lineup<small id="resumeNames"></small></span></button><button id="forget" data-icon="close" title="Forget this lineup" aria-label="Forget this lineup"></button></div>
+    <div class="foot"><span id="indicator"></span><span id="source">VIP Box</span><button id="addLink" class="wide" title="Paste a VIP Box event link"><span data-icon="link"></span>Add link</button></div>
+  </aside>
+  <section id="stage">
+    <div id="topline">
+      <button id="show" class="wide" title="Show guide  (G)"><span data-icon="panel"></span>Game guide</button>
+      <div id="stageTitle"></div>
+      <div class="grow"></div>
+      <button class="wide" id="gridView" hidden></button>
+      <button class="wide" id="browserGrid" title="Watch tabs already playing in your browser" aria-label="Browser tabs"><span data-icon="page"></span><span>Browser tabs</span></button>
+      <button id="dashboards" class="wide" title="Saved dashboards" aria-label="Saved dashboards"><span data-icon="dash"></span><span>Dashboards</span></button>
+      <button id="smart" class="wide" hidden aria-pressed="false" title="Smart multiview" aria-label="Smart multiview"><span data-icon="smart"></span><span>Smart</span></button>
+      <button id="sync" class="wide" hidden aria-pressed="false" title="Sync streams" aria-label="Sync streams"><span data-icon="sync"></span><span>Sync</span></button>
+      <button id="swap" class="wide" title="Swap screens without reloading"><span data-icon="swap"></span>Swap</button>
+      <button id="reset" class="wide" title="Remove every game"><span data-icon="close"></span>Clear all</button>
+    </div>
+    <section id="scoresHome" hidden>
+      <div class="scoreIntro"><div><b id="boardDate"></b><span id="boardSync"></span></div>
+        <button id="spoilers" data-icon="eye"></button><button id="updateScores" data-icon="refresh" title="Refresh scores" aria-label="Refresh scores"></button></div>
+      <div class="scoreTools"><div id="scoreModes"></div><select id="leaguePick" aria-label="Scoreboard league"></select></div>
+      <div id="scoreCards"></div>
+      <div class="credits">Scores by ESPN · Local start times · Coverage varies by league</div>
+    </section>
+    <div id="board"></div>
+    <div id="trialBox" hidden><div><strong id="trialLine" role="status"></strong><small id="trialDetail"></small></div><button id="trialNext" class="wide" hidden>Try next 4</button><button id="trialKeep" class="wide">Keep games</button><button id="trialClose" class="wide">End test</button></div>
+    <section id="syncPanel" hidden aria-label="Sync streams"><div id="clocks"></div><div class="syncFoot"><span>Delay the game that’s ahead. Live-only feeds may catch up after a hold.</span><button id="syncClose">Done</button></div></section>
+    <section id="mixPanel" hidden aria-label="Audio mixer"><div id="strips"></div></section>
+    <div id="under"><div id="hint"></div><button id="retryAll" class="wide" hidden></button><button id="both" class="primary"></button></div>
+  </section>
+</main>
+<div id="shade" hidden>
+  <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+    <div class="guide-head"><h1 id="dtitle"></h1><button id="dismiss" data-icon="close" title="Close"></button></div>
+    <div id="details"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>/*APP*/</script>
+</body></html>
